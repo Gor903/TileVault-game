@@ -80,7 +80,9 @@ fastlane/screenshots/
 fastlane/test_output/
 
 # Docs, builds, store art and release records live in ~/Desktop/games/game-artifacts/2048
-/docs/
+/docs/*
+!/docs/REPOSITORIES.md
+!/docs/publishing/
 /Publishing/
 /releases/
 /build/

@@ -1,0 +1,57 @@
+name: publish
+
+# Copies what must be public into Gor903/TileVault (docs/REPOSITORIES.md): the privacy page,
+# and moves its `game` submodule to this commit. That repository's own `pages` workflow then puts
+# the page on gor903.github.io/TileVault/. PUBLIC_DEPLOY_KEY is a deploy key that can write
+# to that one repository.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/publishing/privacy/**', '.github/workflows/publish.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLIC_DEPLOY_KEY: ${{ secrets.PUBLIC_DEPLOY_KEY }}
+    steps:
+      - name: Check the deploy key
+        run: |
+          if [ -z "$PUBLIC_DEPLOY_KEY" ]; then
+            echo "::warning::PUBLIC_DEPLOY_KEY is not set, nothing was published (docs/REPOSITORIES.md)"
+          fi
+
+      - uses: actions/checkout@v7
+        if: env.PUBLIC_DEPLOY_KEY != ''
+
+      - uses: actions/checkout@v7
+        if: env.PUBLIC_DEPLOY_KEY != ''
+        with:
+          repository: Gor903/TileVault
+          ref: main
+          ssh-key: ${{ secrets.PUBLIC_DEPLOY_KEY }}
+          path: .public
+
+      - name: Copy and push the public files
+        if: env.PUBLIC_DEPLOY_KEY != ''
+        run: |
+          set -euo pipefail
+          test -s docs/publishing/privacy/index.html
+          mkdir -p .public/privacy
+          cp docs/publishing/privacy/index.html docs/publishing/privacy/style.css .public/privacy/
+          cd .public
+          git add privacy
+          git update-index --add --cacheinfo "160000,$GITHUB_SHA,game"
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Publish from game ${GITHUB_SHA::7}"
+          git push -q origin HEAD:main
