@@ -175,7 +175,7 @@ namespace Tilevault.Game.Screens
         RectTransform OverlayShade(string name, out Image panel, float panelHeight)
         {
             RectTransform shade = UIFactory.Rect(name, Root);
-            UIFactory.Fill(shade);
+            UIFactory.Cover(shade);
 
             var blocker = shade.gameObject.AddComponent<Image>();
             blocker.color = new Color(0f, 0f, 0f, 0.6f);

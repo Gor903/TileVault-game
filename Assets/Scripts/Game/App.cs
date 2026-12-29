@@ -46,6 +46,7 @@ namespace Tilevault.Game
         SettingsScreen settings;
 
         SafeAreaFitter safeArea;
+        RectTransform screenColumn;
         Image background;
         Camera cam;
 
@@ -151,9 +152,9 @@ namespace Tilevault.Game
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
-            // Match width: portrait-locked, so a tall screen gains vertical room rather than shrinking everything.
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0f;
+            // Never smaller than the reference in either direction: a tall phone gains height, while a tablet,
+            // an unfolded phone or a landscape window gains width instead of having the UI blown up.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             background = UIFactory.Panel(canvasGo.transform, Theme.Background, 0, "Background");
             UIFactory.Fill(background.rectTransform);
@@ -162,6 +163,12 @@ namespace Tilevault.Game
             SafeRoot = UIFactory.Rect("SafeArea", canvasGo.transform);
             UIFactory.Fill(SafeRoot);
             safeArea = SafeRoot.gameObject.AddComponent<SafeAreaFitter>();
+
+            // Screens keep the phone's width and sit in the middle of anything wider.
+            screenColumn = UIFactory.Rect("Column", SafeRoot);
+            screenColumn.anchorMin = new Vector2(0.5f, 0f);
+            screenColumn.anchorMax = new Vector2(0.5f, 1f);
+            screenColumn.sizeDelta = new Vector2(scaler.referenceResolution.x, 0f);
 
             OverlayRoot = UIFactory.Rect("Overlays", canvasGo.transform);
             UIFactory.Fill(OverlayRoot);
@@ -192,7 +199,7 @@ namespace Tilevault.Game
 
         T Make<T>(string name) where T : UiScreen
         {
-            RectTransform rt = UIFactory.Rect(name, SafeRoot);
+            RectTransform rt = UIFactory.Rect(name, screenColumn);
             var screen = rt.gameObject.AddComponent<T>();
             // Explicit: the capture pass builds screens outside play mode, where Awake never runs.
             screen.Initialise();
