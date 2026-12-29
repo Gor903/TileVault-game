@@ -23,7 +23,7 @@ namespace Tilevault.Game.UI
             string confirmText, string cancelText, Action onConfirm, Action onCancel = null)
         {
             RectTransform shade = UIFactory.Rect("Dialog", parent);
-            UIFactory.Fill(shade);
+            UIFactory.Cover(shade);
             shade.SetAsLastSibling();
 
             var blocker = shade.gameObject.AddComponent<Image>();

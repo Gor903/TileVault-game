@@ -41,6 +41,9 @@ namespace Tilevault.Game.UI
             return rt;
         }
 
+        // A dimming layer inside the screen column still has to reach the edges of a wider window.
+        public static RectTransform Cover(RectTransform rt) => Fill(rt, -4000, -4000, -4000, -4000);
+
         public static Image Panel(Transform parent, Color colour, int cornerRadius = 0, string name = "Panel")
         {
             RectTransform rt = Rect(name, parent);
