@@ -89,6 +89,7 @@ namespace Tilevault.Editor
             var background = AssetDatabase.LoadAssetAtPath<Texture2D>(ReleaseSettings.AdaptiveBackgroundPath);
             if (foreground == null || background == null) return;
 
+#if UNITY_ANDROID
             PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(target, kind);
 
@@ -96,6 +97,7 @@ namespace Tilevault.Editor
                 icon.SetTextures(background, foreground);
 
             PlayerSettings.SetPlatformIcons(target, kind, adaptive);
+#endif
         }
 
         // Also catches what goes wrong silently: a deleted manifest, a blank icon, a debug flag left on.
@@ -221,6 +223,7 @@ namespace Tilevault.Editor
 
         static IEnumerable<string> VerifyIcons(UnityEditor.Build.NamedBuildTarget target)
         {
+#if UNITY_ANDROID
             PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(target, kind);
 
@@ -228,6 +231,7 @@ namespace Tilevault.Editor
                 yield return "No adaptive icon slots were returned; the Android module may be missing.";
             else if (adaptive.Any(i => i.GetTextures().All(t => t == null)))
                 yield return "An adaptive icon layer is empty; the build would ship Unity's default icon.";
+#endif
 
             foreach (string path in new[]
                      {
